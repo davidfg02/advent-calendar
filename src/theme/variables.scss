@@ -1,0 +1,66 @@
+﻿/* Tema único - Calendario de Adviento */
+:root {
+  /* Paleta navideña */
+  --xmas-red: #b3122e;
+  --xmas-red-deep: #8e0d23;
+  --xmas-burgundy: #6d0b1c;
+  --xmas-burgundy-dark: #4a0612;
+  --xmas-green: #1f5a43;
+  --xmas-green-deep: #154233;
+  --xmas-gold: #e2b65a;
+  --xmas-gold-soft: #f0cf87;
+  --xmas-cream: #fbf3e4;
+  --xmas-snow: #f7fafd;
+  --xmas-wood: #5b3424;
+  --xmas-wood-dark: #3e2118;
+
+  /* Tipografía */
+  --font-title: 'Fraunces Variable', 'Georgia', serif;
+  --font-hand: 'Caveat Variable', cursive;
+  --font-ui: 'Nunito Variable', 'Segoe UI', system-ui, sans-serif;
+
+  /* Ionic overrides */
+  --ion-font-family: var(--font-ui);
+  --ion-background-color: transparent;
+  --ion-background-color-rgb: 0, 0, 0;
+  --ion-text-color: var(--xmas-cream);
+  --ion-text-color-rgb: 251, 243, 228;
+  --ion-toolbar-background: transparent;
+  --ion-item-background: transparent;
+  --ion-card-background: rgba(251, 243, 228, 0.08);
+
+  --ion-color-primary: #e2b65a;
+  --ion-color-primary-rgb: 226, 182, 90;
+  --ion-color-primary-contrast: #3e2118;
+  --ion-color-primary-contrast-rgb: 62, 33, 24;
+  --ion-color-primary-shade: #c7a04f;
+  --ion-color-primary-tint: #e5bd6b;
+
+  --ion-color-secondary: #1f5a43;
+  --ion-color-secondary-rgb: 31, 90, 67;
+  --ion-color-secondary-contrast: #fbf3e4;
+  --ion-color-secondary-contrast-rgb: 251, 243, 228;
+  --ion-color-secondary-shade: #1b4f3b;
+  --ion-color-secondary-tint: #356b56;
+
+  --ion-color-tertiary: #b3122e;
+  --ion-color-tertiary-rgb: 179, 18, 46;
+  --ion-color-tertiary-contrast: #fbf3e4;
+  --ion-color-tertiary-contrast-rgb: 251, 243, 228;
+  --ion-color-tertiary-shade: #9e1028;
+  --ion-color-tertiary-tint: #bb2a43;
+
+  --ion-color-light: #fbf3e4;
+  --ion-color-light-rgb: 251, 243, 228;
+  --ion-color-light-contrast: #4a0612;
+  --ion-color-light-contrast-rgb: 74, 6, 18;
+  --ion-color-light-shade: #ddc9b9;
+  --ion-color-light-tint: #fbf4e7;
+
+  --ion-color-dark: #4a0612;
+  --ion-color-dark-rgb: 74, 6, 18;
+  --ion-color-dark-contrast: #fbf3e4;
+  --ion-color-dark-contrast-rgb: 251, 243, 228;
+  --ion-color-dark-shade: #410510;
+  --ion-color-dark-tint: #5c1f2a;
+}

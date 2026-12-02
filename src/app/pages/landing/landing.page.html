@@ -1,0 +1,53 @@
+<ion-content [fullscreen]="true" class="landing-content">
+  <app-christmas-scene />
+
+  <main class="landing">
+    <header class="hero">
+      <p class="hero__eyebrow">
+        <ion-icon name="sparkles-outline" aria-hidden="true"></ion-icon>
+        Del 1 al 24 de diciembre
+      </p>
+      <h1 class="hero__title">
+        Tu calendario de
+        <span class="hero__title-accent">Adviento</span>
+      </h1>
+      <p class="hero__subtitle">
+        Prepara 24 sorpresas llenas de cariño y compártelas con un código mágico. Cada día, una casilla nueva por
+        descubrir.
+      </p>
+    </header>
+
+    <section class="actions" aria-label="Elige cómo quieres entrar">
+      <a class="action-card action-card--admin" routerLink="/register" [queryParams]="{ rol: 'admin' }">
+        <div class="action-card__glow" aria-hidden="true"></div>
+        <div class="action-card__icon-wrap">
+          <ion-icon name="gift-outline" aria-hidden="true"></ion-icon>
+        </div>
+        <div class="action-card__body">
+          <p class="action-card__kicker">Para quien prepara la magia</p>
+          <h2 class="action-card__title">Soy admin</h2>
+          <p class="action-card__desc">Quiero preparar un calendario lleno de sorpresas para alguien especial.</p>
+        </div>
+        <span class="action-card__cta" aria-hidden="true">Empezar a crear</span>
+      </a>
+
+      <a class="action-card action-card--user" routerLink="/register" [queryParams]="{ rol: 'user' }">
+        <div class="action-card__glow" aria-hidden="true"></div>
+        <div class="action-card__icon-wrap">
+          <ion-icon name="key-outline" aria-hidden="true"></ion-icon>
+        </div>
+        <div class="action-card__body">
+          <p class="action-card__kicker">Para quien recibe la sorpresa</p>
+          <h2 class="action-card__title">Tengo un código</h2>
+          <p class="action-card__desc">Quiero abrir mi calendario y descubrir lo que me han preparado.</p>
+        </div>
+        <span class="action-card__cta" aria-hidden="true">Abrir mi calendario</span>
+      </a>
+    </section>
+
+    <p class="hero__login">
+      ¿Ya tienes cuenta?
+      <a routerLink="/login">Inicia sesión</a>
+    </p>
+  </main>
+</ion-content>

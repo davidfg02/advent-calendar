@@ -1,0 +1,212 @@
+﻿<ion-content [fullscreen]="true" class="calendar-content">
+  <app-christmas-scene />
+  <div class="xmas-veil" aria-hidden="true"></div>
+
+  <div class="calendar-page">
+    @if (user.loading() && !user.calendar()) {
+    <div class="calendar-state">
+      <ion-spinner name="crescent"></ion-spinner>
+      <h1>Preparando tu calendario…</h1>
+      <p>Estamos buscando tus 24 sorpresas.</p>
+    </div>
+    } @else if (user.error() && !user.calendar()) {
+    <div class="calendar-state calendar-state--error">
+      <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
+      <h1>No hemos podido abrir tu calendario</h1>
+      <p>{{ user.error() }}</p>
+      <button type="button" class="xmas-btn xmas-btn--gold" (click)="retry()">Reintentar</button>
+    </div>
+    } @else if (user.calendar(); as calendar) {
+    <header class="calendar-topbar">
+      <div class="calendar-brand">
+        <ion-icon name="snow-outline" aria-hidden="true"></ion-icon>
+        <span>{{ calendar.title }}</span>
+      </div>
+
+      <button type="button" class="calendar-logout" (click)="logout()">
+        <ion-icon name="log-out-outline" aria-hidden="true"></ion-icon>
+        Cerrar sesión
+      </button>
+    </header>
+
+    <main class="calendar-shell">
+      <section class="calendar-hero xmas-panel" aria-labelledby="calendar-hero-title">
+        <div class="calendar-hero__copy">
+          <p class="xmas-eyebrow">
+            <ion-icon name="sparkles-outline" aria-hidden="true"></ion-icon>
+            Diciembre {{ calendar.year }}
+          </p>
+          <h1 id="calendar-hero-title" class="xmas-title">Hola, {{ auth.profile()?.display_name || 'amigo' }}</h1>
+          <p class="xmas-subtitle">
+            Cada día se abre una casilla nueva a las 00:00, hora de Madrid. Ve descubriendo tus sorpresas.
+          </p>
+        </div>
+
+        <div class="calendar-progress">
+          <span class="calendar-progress__value"> {{ user.openedCount() }}<small>/24</small> </span>
+          <span class="xmas-label">casillas abiertas</span>
+          <div
+            class="xmas-progress"
+            role="progressbar"
+            aria-label="Casillas abiertas"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            [attr.aria-valuenow]="user.progress()"
+          >
+            <div class="xmas-progress__bar" [style.width.%]="user.progress()"></div>
+          </div>
+          <p class="calendar-progress__meta">
+            {{ user.unlockedCount() }} disponibles ahora · {{ user.progress() }}% completado
+          </p>
+        </div>
+      </section>
+
+      @if (user.nextUnlockDay(); as next) {
+      <p class="calendar-next">
+        <ion-icon name="lock-closed-outline" aria-hidden="true"></ion-icon>
+        La casilla {{ next.dayNumber }} se abre el {{ next.dayNumber }} de diciembre a las 00:00, hora de Madrid.
+      </p>
+      } @else {
+      <p class="calendar-next calendar-next--done">
+        <ion-icon name="sparkles-outline" aria-hidden="true"></ion-icon>
+        Ya están todas las casillas disponibles. ¡Feliz Navidad!
+      </p>
+      }
+
+      <section class="calendar-grid-panel xmas-panel" aria-labelledby="calendar-grid-title">
+        <div class="calendar-grid-panel__head">
+          <div>
+            <p class="xmas-eyebrow">Del 1 al 24 de diciembre</p>
+            <h2 id="calendar-grid-title" class="xmas-title">Tus 24 casillas</h2>
+          </div>
+          <span class="xmas-badge xmas-badge--gold">{{ calendar.year }}</span>
+        </div>
+
+        <div class="calendar-grid">
+          @for (summary of user.days(); track summary.dayNumber) {
+          <button
+            type="button"
+            class="calendar-day"
+            [class.calendar-day--locked]="!summary.unlocked"
+            [class.calendar-day--ready]="summary.unlocked && !summary.opened"
+            [class.calendar-day--opened]="summary.opened"
+            [class.calendar-day--empty]="summary.unlocked && !summary.hasContent"
+            [disabled]="!summary.unlocked"
+            [attr.aria-label]="
+                  summary.unlocked
+                    ? 'Abrir la casilla del día ' + summary.dayNumber
+                    : 'Casilla del día ' + summary.dayNumber + ' bloqueada'
+                "
+            (click)="openDay(summary.dayNumber)"
+          >
+            <span class="calendar-day__number">{{ summary.dayNumber }}</span>
+
+            @if (!summary.unlocked) {
+            <ion-icon name="lock-closed-outline" class="calendar-day__icon" aria-hidden="true"></ion-icon>
+            <span class="calendar-day__title">Se abre el {{ summary.dayNumber }} de diciembre</span>
+            <span class="calendar-day__meta">A las 00:00, hora de Madrid</span>
+            } @else {
+            <ion-icon
+              [name]="summary.opened ? 'checkmark-circle-outline' : 'gift-outline'"
+              class="calendar-day__icon"
+              aria-hidden="true"
+            ></ion-icon>
+            <span class="calendar-day__title">{{ summary.title || 'Sorpresa por descubrir' }}</span>
+            <span class="calendar-day__meta">
+              @if (summary.opened) { Ya la abriste · Volver a ver } @else if (summary.hasContent) { Abrir casilla }
+              @else { Preparando sorpresa }
+            </span>
+            }
+          </button>
+          }
+        </div>
+      </section>
+
+      <p class="calendar-server-note">
+        El servidor marca {{ serverTimeLabel(user.serverTime()) }}. Los días se desbloquean a las 00:00, hora de Madrid.
+      </p>
+    </main>
+    }
+  </div>
+
+  @if (user.calendar(); as calendar) { @if (user.welcomePending()) {
+  <div class="welcome-modal" role="dialog" aria-modal="true" aria-labelledby="welcome-modal-title">
+    <div class="welcome-modal__panel">
+      <app-welcome-poster
+        titleId="welcome-modal-title"
+        [title]="calendar.welcome_title"
+        [message]="calendar.welcome_message"
+        [signature]="calendar.welcome_signature"
+      />
+
+      @if (welcomeError()) {
+      <p class="xmas-error" role="alert">{{ welcomeError() }}</p>
+      }
+
+      <button
+        type="button"
+        class="xmas-btn xmas-btn--gold welcome-modal__cta"
+        [disabled]="welcomeSaving()"
+        (click)="markWelcomeSeen()"
+      >
+        @if (welcomeSaving()) {
+        <ion-spinner name="crescent" aria-hidden="true"></ion-spinner>
+        Guardando… } @else { Ver mi calendario
+        <ion-icon name="sparkles-outline" aria-hidden="true"></ion-icon>
+        }
+      </button>
+    </div>
+  </div>
+  } } @if (selectedDay(); as dayNumber) {
+  <div class="day-modal" role="dialog" aria-modal="true" [attr.aria-label]="'Día ' + dayNumber">
+    <button type="button" class="day-modal__backdrop" aria-label="Cerrar la casilla" (click)="closeDay()"></button>
+
+    <div class="day-modal__panel">
+      <header class="day-modal__head">
+        <div>
+          <p class="xmas-eyebrow">
+            <ion-icon name="gift-outline" aria-hidden="true"></ion-icon>
+            Día {{ dayNumber }}
+          </p>
+          <h2 class="xmas-title">{{ selectedTitle() || 'Sorpresa del día' }}</h2>
+        </div>
+        <button type="button" class="xmas-icon-btn" aria-label="Cerrar" title="Cerrar" (click)="closeDay()">
+          <ion-icon name="close-outline" aria-hidden="true"></ion-icon>
+        </button>
+      </header>
+
+      @if (dayLoading()) {
+      <div class="day-modal__state">
+        <ion-spinner name="crescent"></ion-spinner>
+        <p>Abriendo tu sorpresa…</p>
+      </div>
+      } @else if (dayError()) {
+      <p class="xmas-error" role="alert">{{ dayError() }}</p>
+      } @else {
+      <app-day-content-viewer [blocks]="selectedBlocks()" />
+      }
+
+      <footer class="day-modal__foot">
+        <button
+          type="button"
+          class="xmas-btn xmas-btn--ghost xmas-btn--small"
+          [disabled]="!canGoPrev()"
+          (click)="goToDay(-1)"
+        >
+          <ion-icon name="chevron-back-outline" aria-hidden="true"></ion-icon>
+          Anterior
+        </button>
+        <button
+          type="button"
+          class="xmas-btn xmas-btn--ghost xmas-btn--small"
+          [disabled]="!canGoNext()"
+          (click)="goToDay(1)"
+        >
+          Siguiente
+          <ion-icon name="chevron-forward-outline" aria-hidden="true"></ion-icon>
+        </button>
+      </footer>
+    </div>
+  </div>
+  }
+</ion-content>

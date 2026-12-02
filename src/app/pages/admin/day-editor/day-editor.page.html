@@ -1,0 +1,281 @@
+﻿<ion-content [fullscreen]="true" class="editor-content">
+  <app-christmas-scene />
+  <div class="xmas-veil" aria-hidden="true"></div>
+
+  <div class="editor-page">
+    <header class="editor-topbar">
+      <a class="xmas-btn xmas-btn--ghost xmas-btn--small" routerLink="/admin">
+        <ion-icon name="arrow-back-outline" aria-hidden="true"></ion-icon>
+        Volver al panel
+      </a>
+
+      <div class="day-nav">
+        <button
+          type="button"
+          class="xmas-icon-btn"
+          aria-label="Día anterior"
+          title="Día anterior"
+          [disabled]="!canGoPrev()"
+          (click)="goToDay(-1)"
+        >
+          <ion-icon name="chevron-back-outline" aria-hidden="true"></ion-icon>
+        </button>
+        <a class="xmas-btn xmas-btn--ghost xmas-btn--small" routerLink="/admin/preview">
+          <ion-icon name="eye-outline" aria-hidden="true"></ion-icon>
+          Vista previa
+        </a>
+        <button
+          type="button"
+          class="xmas-icon-btn"
+          aria-label="Día siguiente"
+          title="Día siguiente"
+          [disabled]="!canGoNext()"
+          (click)="goToDay(1)"
+        >
+          <ion-icon name="chevron-forward-outline" aria-hidden="true"></ion-icon>
+        </button>
+      </div>
+    </header>
+
+    @if (loading()) {
+    <div class="editor-state">
+      <ion-spinner name="crescent"></ion-spinner>
+      <h1>Abriendo el día {{ dayNumber() }}…</h1>
+      <p>Estamos preparando la casilla y sus sorpresas.</p>
+    </div>
+    } @else if (error() && blocks().length === 0 && !dayTitle()) {
+    <div class="editor-state editor-state--error">
+      <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
+      <h1>No hemos podido cargar este día</h1>
+      <p>{{ error() }}</p>
+      <a class="xmas-btn xmas-btn--gold" routerLink="/admin">Volver al panel</a>
+    </div>
+    } @else {
+    <header class="day-header">
+      <div>
+        <p class="xmas-eyebrow">Editor de día</p>
+        <h1 class="xmas-title">Día {{ dayNumber() }}</h1>
+        <p class="xmas-subtitle">
+          Se desbloqueará el {{ unlockLabel() }}. Puedes añadir texto, fotos, vídeos o un enlace de YouTube.
+        </p>
+      </div>
+    </header>
+
+    @if (error()) {
+    <p class="xmas-error editor-error" role="alert">{{ error() }}</p>
+    }
+
+    <section class="xmas-panel editor-panel" aria-labelledby="day-content-title">
+      <h2 id="day-content-title" class="sr-only">Contenido del día</h2>
+
+      <label class="xmas-field">
+        <span class="xmas-label">Título del día (opcional)</span>
+        <input
+          class="xmas-input"
+          type="text"
+          name="dayTitle"
+          maxlength="120"
+          [value]="dayTitle()"
+          (input)="onTitleInput($event)"
+          placeholder="Una pista para este día…"
+        />
+      </label>
+
+      <div class="block-list">
+        @for (block of blocks(); track block.id; let index = $index) {
+        <article class="block-card" [attr.data-type]="block.type">
+          <header class="block-card__head">
+            <span class="block-card__type">
+              <ion-icon [name]="blockIcon(block.type)" aria-hidden="true"></ion-icon>
+              {{ blockLabel(block.type) }} {{ index + 1 }}
+            </span>
+            <div class="block-card__actions">
+              <button
+                type="button"
+                class="xmas-icon-btn"
+                aria-label="Mover bloque arriba"
+                title="Mover arriba"
+                [disabled]="index === 0"
+                (click)="moveBlock(block.id, -1)"
+              >
+                <ion-icon name="arrow-up-outline" aria-hidden="true"></ion-icon>
+              </button>
+              <button
+                type="button"
+                class="xmas-icon-btn"
+                aria-label="Mover bloque abajo"
+                title="Mover abajo"
+                [disabled]="index === blocks().length - 1"
+                (click)="moveBlock(block.id, 1)"
+              >
+                <ion-icon name="arrow-down-outline" aria-hidden="true"></ion-icon>
+              </button>
+              <button
+                type="button"
+                class="xmas-icon-btn block-card__delete"
+                aria-label="Eliminar bloque"
+                title="Eliminar bloque"
+                (click)="removeBlock(block.id)"
+              >
+                <ion-icon name="trash-outline" aria-hidden="true"></ion-icon>
+              </button>
+            </div>
+          </header>
+
+          @switch (block.type) { @case ('text') {
+          <textarea
+            class="xmas-textarea"
+            rows="5"
+            [value]="block.text_content"
+            (input)="onTextInput(block.id, $event)"
+            placeholder="Escribe el mensaje de este día…"
+          ></textarea>
+          } @case ('image') { @if (block.media_path && block.signedUrl) {
+          <div class="media-preview">
+            <img [src]="block.signedUrl" [alt]="block.caption || 'Imagen del día'" />
+            <button type="button" class="xmas-btn xmas-btn--ghost xmas-btn--small" (click)="removeMedia(block.id)">
+              <ion-icon name="trash-outline" aria-hidden="true"></ion-icon>
+              Quitar imagen
+            </button>
+          </div>
+          } @else if (block.uploading) {
+          <div class="upload-status">
+            <ion-spinner name="crescent"></ion-spinner>
+            <span>Subiendo imagen…</span>
+          </div>
+          } @else {
+          <label class="upload-zone">
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              (change)="onFileSelected(block.id, $event)"
+            />
+            <ion-icon name="cloud-upload-outline" aria-hidden="true"></ion-icon>
+            <span>Subir una imagen</span>
+            <small>JPG, PNG, WebP o GIF · máximo 25 MB</small>
+          </label>
+          } } @case ('video') { @if (block.media_path && block.signedUrl) {
+          <div class="media-preview">
+            <video [src]="block.signedUrl" controls playsinline preload="metadata"></video>
+            <button type="button" class="xmas-btn xmas-btn--ghost xmas-btn--small" (click)="removeMedia(block.id)">
+              <ion-icon name="trash-outline" aria-hidden="true"></ion-icon>
+              Quitar vídeo
+            </button>
+          </div>
+          } @else if (block.uploading) {
+          <div class="upload-status">
+            <ion-spinner name="crescent"></ion-spinner>
+            <span>Subiendo vídeo…</span>
+          </div>
+          } @else {
+          <label class="upload-zone">
+            <input
+              type="file"
+              accept="video/mp4,video/webm,video/quicktime"
+              (change)="onFileSelected(block.id, $event)"
+            />
+            <ion-icon name="cloud-upload-outline" aria-hidden="true"></ion-icon>
+            <span>Subir un vídeo</span>
+            <small>MP4, WebM o MOV · máximo 50 MB</small>
+          </label>
+          } } @case ('youtube') {
+          <label class="xmas-field">
+            <span class="xmas-label">Enlace de YouTube</span>
+            <input
+              class="xmas-input"
+              type="url"
+              [value]="block.youtube_url"
+              (input)="onYoutubeInput(block.id, $event)"
+              placeholder="https://www.youtube.com/watch?v=…"
+            />
+          </label>
+
+          @if (youtubePreview(block.youtube_url); as embed) {
+          <div class="youtube-preview">
+            <iframe
+              [src]="embed"
+              title="Vista previa del vídeo de YouTube"
+              allow="
+                accelerometer;
+                autoplay;
+                clipboard-write;
+                encrypted-media;
+                gyroscope;
+                picture-in-picture;
+                web-share;
+              "
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen
+            ></iframe>
+          </div>
+          } @else if (block.youtube_url) {
+          <p class="xmas-help">Pega un enlace válido de YouTube (watch, youtu.be, shorts o embed).</p>
+          } } } @if (block.type !== 'text') {
+          <label class="xmas-field">
+            <span class="xmas-label">Pie de contenido (opcional)</span>
+            <input
+              class="xmas-input"
+              type="text"
+              maxlength="240"
+              [value]="block.caption"
+              (input)="onCaptionInput(block.id, $event)"
+              placeholder="Una frase para acompañar este recuerdo…"
+            />
+          </label>
+          } @if (block.uploadError) {
+          <p class="xmas-error" role="alert">{{ block.uploadError }}</p>
+          }
+        </article>
+        } @empty {
+        <div class="xmas-empty">
+          <ion-icon name="document-text-outline" aria-hidden="true"></ion-icon>
+          <strong>Esta casilla está vacía</strong>
+          <p>Añade el primer bloque para empezar a preparar la sorpresa.</p>
+        </div>
+        }
+      </div>
+
+      <div class="add-block">
+        <span class="xmas-label">Añadir un bloque</span>
+        <div class="add-block__buttons">
+          <button type="button" class="xmas-btn xmas-btn--ghost xmas-btn--small" (click)="addBlock('text')">
+            <ion-icon name="document-text-outline" aria-hidden="true"></ion-icon>
+            Texto
+          </button>
+          <button type="button" class="xmas-btn xmas-btn--ghost xmas-btn--small" (click)="addBlock('image')">
+            <ion-icon name="image-outline" aria-hidden="true"></ion-icon>
+            Imagen
+          </button>
+          <button type="button" class="xmas-btn xmas-btn--ghost xmas-btn--small" (click)="addBlock('video')">
+            <ion-icon name="videocam-outline" aria-hidden="true"></ion-icon>
+            Vídeo
+          </button>
+          <button type="button" class="xmas-btn xmas-btn--ghost xmas-btn--small" (click)="addBlock('youtube')">
+            <ion-icon name="logo-youtube" aria-hidden="true"></ion-icon>
+            YouTube
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <div class="save-bar">
+      <div class="save-bar__info">
+        <span>{{ blocks().length }} {{ blocks().length === 1 ? 'bloque' : 'bloques' }}</span>
+        @if (success()) {
+        <span class="xmas-success" role="status">{{ success() }}</span>
+        }
+      </div>
+      <div class="save-bar__actions">
+        <a class="xmas-btn xmas-btn--ghost" routerLink="/admin">Volver</a>
+        <button type="button" class="xmas-btn xmas-btn--gold" [disabled]="saving() || isUploading()" (click)="save()">
+          @if (saving()) {
+          <ion-spinner name="crescent"></ion-spinner>
+          } @else {
+          <ion-icon name="save-outline" aria-hidden="true"></ion-icon>
+          } {{ saving() ? 'Guardando…' : 'Guardar día' }}
+        </button>
+      </div>
+    </div>
+    }
+  </div>
+</ion-content>

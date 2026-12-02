@@ -1,0 +1,445 @@
+﻿<ion-content [fullscreen]="true" class="admin-content">
+  <app-christmas-scene />
+  <div class="xmas-veil" aria-hidden="true"></div>
+
+  <div class="admin-page">
+    @if (admin.loading() && !admin.calendar()) {
+    <div class="admin-state">
+      <ion-spinner name="crescent"></ion-spinner>
+      <h1>Preparando tu taller…</h1>
+      <p>Estamos abriendo las cajas y encendiendo las luces.</p>
+    </div>
+    } @else if (admin.error() && !admin.calendar()) {
+    <div class="admin-state admin-state--error">
+      <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
+      <h1>No hemos podido abrir tu panel</h1>
+      <p>{{ admin.error() }}</p>
+      <button type="button" class="xmas-btn xmas-btn--gold" (click)="retry()">
+        <ion-icon name="refresh-outline" aria-hidden="true"></ion-icon>
+        Reintentar
+      </button>
+    </div>
+    } @else if (admin.calendar(); as calendar) {
+    <header class="admin-topbar">
+      <div class="admin-brand">
+        <ion-icon name="sparkles-outline" aria-hidden="true"></ion-icon>
+        <span>Taller de Adviento</span>
+      </div>
+
+      <div class="admin-topbar__right">
+        @if (auth.profile()?.display_name; as name) {
+        <span class="admin-user">{{ name }}</span>
+        }
+        <a class="xmas-btn xmas-btn--ghost xmas-btn--small" routerLink="/admin/preview">
+          <ion-icon name="eye-outline" aria-hidden="true"></ion-icon>
+          Vista previa
+        </a>
+        <button type="button" class="xmas-icon-btn" aria-label="Cerrar sesión" title="Cerrar sesión" (click)="logout()">
+          <ion-icon name="log-out-outline" aria-hidden="true"></ion-icon>
+        </button>
+      </div>
+    </header>
+
+    <section class="admin-hero" aria-labelledby="admin-title">
+      <div class="hero-main">
+        <p class="xmas-eyebrow">
+          <ion-icon name="sparkles-outline" aria-hidden="true"></ion-icon>
+          Panel de administración
+        </p>
+        <h1 id="admin-title" class="hero-title">{{ calendar.title }}</h1>
+        <p class="hero-sub">
+          Del 1 al 24 de diciembre de {{ calendar.year }}. Prepara cada casilla con mimo y compártela con un código
+          mágico.
+        </p>
+
+        <div class="hero-progress">
+          <div class="hero-progress__head">
+            <span>{{ admin.readyDayCount() }} de 24 días preparados</span>
+            <strong>{{ admin.progress() }}%</strong>
+          </div>
+          <div
+            class="xmas-progress"
+            role="progressbar"
+            aria-label="Días preparados"
+            aria-valuemin="0"
+            aria-valuemax="24"
+            [attr.aria-valuenow]="admin.readyDayCount()"
+          >
+            <span class="xmas-progress__bar" [style.width.%]="admin.progress()"></span>
+          </div>
+        </div>
+
+        <div class="hero-code">
+          <span>Código</span>
+          <strong>{{ calendar.connection_code }}</strong>
+          <button
+            type="button"
+            class="xmas-icon-btn"
+            aria-label="Copiar código de conexión"
+            title="Copiar código"
+            (click)="copyCode()"
+          >
+            <ion-icon [name]="codeCopied() ? 'checkmark-circle-outline' : 'copy-outline'" aria-hidden="true"></ion-icon>
+          </button>
+        </div>
+      </div>
+
+      <div class="hero-side">
+        <div class="stat-grid">
+          <div class="stat">
+            <strong>{{ admin.readyDayCount() }}</strong>
+            <span>Días listos</span>
+          </div>
+          <div class="stat">
+            <strong>{{ admin.totalBlockCount() }}</strong>
+            <span>Bloques</span>
+          </div>
+          <div class="stat stat--wide">
+            <strong>{{ admin.memberCount() }}</strong>
+            <span>Personas conectadas</span>
+          </div>
+        </div>
+
+        <button type="button" class="xmas-btn xmas-btn--gold hero-share" (click)="shareCode()">
+          <ion-icon name="share-social-outline" aria-hidden="true"></ion-icon>
+          Compartir código
+        </button>
+      </div>
+    </section>
+
+    <nav class="admin-tabs" aria-label="Secciones del panel">
+      @for (item of tabs; track item.id) {
+      <button
+        type="button"
+        class="admin-tab"
+        [class.admin-tab--active]="tab() === item.id"
+        [attr.aria-current]="tab() === item.id ? 'page' : null"
+        (click)="setTab(item.id)"
+      >
+        <ion-icon [name]="item.icon" aria-hidden="true"></ion-icon>
+        {{ item.label }}
+      </button>
+      }
+    </nav>
+
+    @if (admin.error()) {
+    <p class="xmas-error dashboard-error" role="alert">{{ admin.error() }}</p>
+    } @switch (tab()) { @case ('days') {
+    <section class="tab-panel" aria-labelledby="days-title">
+      <div class="panel-heading">
+        <div>
+          <p class="xmas-eyebrow">Tu calendario</p>
+          <h2 id="days-title" class="xmas-title">Las 24 casillas</h2>
+          <p class="xmas-subtitle">Elige un día para escribir su historia, subir fotos o añadir un vídeo.</p>
+        </div>
+        <a class="xmas-btn xmas-btn--ghost" routerLink="/admin/preview">
+          <ion-icon name="eye-outline" aria-hidden="true"></ion-icon>
+          Ver como usuario
+        </a>
+      </div>
+
+      <div class="day-grid">
+        @for (summary of admin.daySummaries(); track summary.day.day_number) {
+        <a
+          class="day-card"
+          [class.day-card--ready]="summary.hasContent"
+          [routerLink]="['/admin/dia', summary.day.day_number]"
+        >
+          <span class="day-card__ribbon" aria-hidden="true"></span>
+          <span class="day-card__number">{{ summary.day.day_number }}</span>
+          <span class="day-card__title">{{ summary.day.title || 'Sin título' }}</span>
+          <span class="day-card__meta"> {{ summary.hasContent ? blockLabel(summary.blockCount) : 'Vacío' }} </span>
+          <span class="day-card__cta">
+            {{ summary.hasContent ? 'Editar' : 'Preparar' }}
+            <ion-icon name="arrow-forward-outline" aria-hidden="true"></ion-icon>
+          </span>
+        </a>
+        }
+      </div>
+    </section>
+    } @case ('welcome') {
+    <section class="tab-panel" aria-labelledby="welcome-title">
+      <div class="panel-heading">
+        <div>
+          <p class="xmas-eyebrow">La primera impresión</p>
+          <h2 id="welcome-title" class="xmas-title">Cartel de bienvenida</h2>
+          <p class="xmas-subtitle">Es lo primero que verá la persona al entrar. Puedes cambiarlo cuando quieras.</p>
+        </div>
+        @if (calendar.welcome_updated_at) {
+        <span class="xmas-badge xmas-badge--gold"> Actualizado el {{ formatDate(calendar.welcome_updated_at) }} </span>
+        }
+      </div>
+
+      <div class="editor-grid">
+        <form class="xmas-panel editor-form" (submit)="saveWelcome($event)" novalidate>
+          <label class="xmas-field">
+            <span class="xmas-label">Título del cartel</span>
+            <input
+              class="xmas-input"
+              type="text"
+              name="welcomeTitle"
+              maxlength="120"
+              [value]="welcomeTitle()"
+              (input)="onWelcomeTitleInput($event)"
+              placeholder="Una sorpresa para ti"
+              required
+            />
+          </label>
+
+          <label class="xmas-field">
+            <span class="xmas-label">Mensaje de bienvenida</span>
+            <textarea
+              class="xmas-textarea"
+              name="welcomeMessage"
+              rows="6"
+              maxlength="1200"
+              [value]="welcomeMessage()"
+              (input)="onWelcomeMessageInput($event)"
+              placeholder="He preparado 24 pequeñas sorpresas para endulzar tu diciembre…"
+              required
+            ></textarea>
+            <span class="xmas-help">Puedes usar saltos de línea para separar ideas.</span>
+          </label>
+
+          <label class="xmas-field">
+            <span class="xmas-label">Firma (opcional)</span>
+            <input
+              class="xmas-input"
+              type="text"
+              name="welcomeSignature"
+              maxlength="80"
+              [value]="welcomeSignature()"
+              (input)="onWelcomeSignatureInput($event)"
+              placeholder="Con cariño, tu nombre"
+            />
+          </label>
+
+          @if (welcomeError()) {
+          <p class="xmas-error" role="alert">{{ welcomeError() }}</p>
+          } @if (welcomeSuccess()) {
+          <p class="xmas-success" role="status">{{ welcomeSuccess() }}</p>
+          }
+
+          <button type="submit" class="xmas-btn xmas-btn--gold" [disabled]="welcomeSaving()">
+            @if (welcomeSaving()) {
+            <ion-spinner name="crescent"></ion-spinner>
+            } Guardar cartel
+          </button>
+        </form>
+
+        <div class="editor-preview">
+          <p class="xmas-eyebrow">Vista previa en directo</p>
+          <app-welcome-poster
+            [title]="welcomeTitle() || 'Tu título aquí'"
+            [message]="
+                    welcomeMessage() || 'Escribe el mensaje que acompañará a tus 24 sorpresas.'
+                  "
+            [signature]="welcomeSignature() || null"
+          />
+        </div>
+      </div>
+    </section>
+    } @case ('connection') {
+    <section class="tab-panel" aria-labelledby="connection-title">
+      <div class="panel-heading">
+        <div>
+          <p class="xmas-eyebrow">La llave del calendario</p>
+          <h2 id="connection-title" class="xmas-title">Conexión</h2>
+          <p class="xmas-subtitle">Comparte el código con la persona que va a abrir tus sorpresas.</p>
+        </div>
+      </div>
+
+      <div class="connection-grid">
+        <div class="xmas-panel code-panel">
+          <p class="xmas-eyebrow">
+            <ion-icon name="key-outline" aria-hidden="true"></ion-icon>
+            Código de conexión
+          </p>
+          <p class="code-panel__hint">Solo necesitas este código. No lo compartas con nadie más.</p>
+          <div class="code-panel__code" aria-label="Código de conexión">{{ calendar.connection_code }}</div>
+          <div class="code-panel__actions">
+            <button type="button" class="xmas-btn xmas-btn--gold" (click)="copyCode()">
+              <ion-icon
+                [name]="codeCopied() ? 'checkmark-circle-outline' : 'copy-outline'"
+                aria-hidden="true"
+              ></ion-icon>
+              {{ codeCopied() ? 'Copiado' : 'Copiar código' }}
+            </button>
+            <button type="button" class="xmas-btn xmas-btn--ghost" (click)="shareCode()">
+              <ion-icon name="share-social-outline" aria-hidden="true"></ion-icon>
+              Compartir
+            </button>
+          </div>
+
+          @if (shareMessage()) {
+          <p class="xmas-help" role="status">{{ shareMessage() }}</p>
+          }
+
+          <div class="code-panel__regen">
+            @if (confirmRegenerate()) {
+            <p>
+              ¿Generar un código nuevo? Quien ya esté conectado seguirá dentro, pero el código anterior dejará de
+              funcionar.
+            </p>
+            <div class="button-row">
+              <button
+                type="button"
+                class="xmas-btn xmas-btn--danger xmas-btn--small"
+                [disabled]="codeWorking()"
+                (click)="regenerateCode()"
+              >
+                <ion-icon name="refresh-outline" aria-hidden="true"></ion-icon>
+                Sí, generar
+              </button>
+              <button type="button" class="xmas-btn xmas-btn--ghost xmas-btn--small" (click)="cancelRegenerate()">
+                Cancelar
+              </button>
+            </div>
+            } @else {
+            <button
+              type="button"
+              class="xmas-btn xmas-btn--ghost xmas-btn--small"
+              [disabled]="codeWorking()"
+              (click)="regenerateCode()"
+            >
+              <ion-icon name="refresh-outline" aria-hidden="true"></ion-icon>
+              Generar código nuevo
+            </button>
+            }
+          </div>
+        </div>
+
+        <div class="xmas-panel members-panel">
+          <div class="members-panel__head">
+            <div>
+              <p class="xmas-eyebrow">
+                <ion-icon name="people-outline" aria-hidden="true"></ion-icon>
+                Personas conectadas
+              </p>
+              <h3>{{ admin.memberCount() }} {{ admin.memberCount() === 1 ? 'persona' : 'personas' }}</h3>
+            </div>
+            <button
+              type="button"
+              class="xmas-icon-btn"
+              aria-label="Actualizar lista de personas"
+              title="Actualizar"
+              [disabled]="admin.membersLoading()"
+              (click)="refreshMembers()"
+            >
+              <ion-icon name="refresh-outline" aria-hidden="true"></ion-icon>
+            </button>
+          </div>
+
+          @if (admin.membersLoading() && admin.members().length === 0) {
+          <div class="xmas-empty">
+            <ion-spinner name="crescent"></ion-spinner>
+            <p>Cargando personas conectadas…</p>
+          </div>
+          } @else if (admin.members().length === 0) {
+          <div class="xmas-empty">
+            <ion-icon name="people-outline" aria-hidden="true"></ion-icon>
+            <strong>Aún no se ha conectado nadie</strong>
+            <p>Comparte tu código y las personas aparecerán aquí.</p>
+          </div>
+          } @else {
+          <ul class="members-list">
+            @for (member of admin.members(); track member.user_id) {
+            <li class="member">
+              <span class="member__avatar" aria-hidden="true"> {{ memberInitial(member) }} </span>
+              <span class="member__name">{{ memberName(member) }}</span>
+              <span class="member__opened"> {{ member.opened_days }}/24 días </span>
+              <span class="member__meta"> Se unió el {{ formatDate(member.joined_at) }} </span>
+              <span class="member__bar" aria-hidden="true">
+                <span [style.width.%]="openedPercent(member)"></span>
+              </span>
+            </li>
+            }
+          </ul>
+          }
+        </div>
+      </div>
+    </section>
+    } @case ('settings') {
+    <section class="tab-panel" aria-labelledby="settings-title">
+      <div class="panel-heading">
+        <div>
+          <p class="xmas-eyebrow">Los detalles importantes</p>
+          <h2 id="settings-title" class="xmas-title">Ajustes</h2>
+          <p class="xmas-subtitle">Cambia el nombre del calendario o el año en el que se desbloquean las casillas.</p>
+        </div>
+      </div>
+
+      <div class="settings-grid">
+        <form class="xmas-panel settings-form" (submit)="saveSettings($event)" novalidate>
+          <p class="xmas-eyebrow">
+            <ion-icon name="settings-outline" aria-hidden="true"></ion-icon>
+            Datos del calendario
+          </p>
+
+          <label class="xmas-field">
+            <span class="xmas-label">Nombre del calendario</span>
+            <input
+              class="xmas-input"
+              type="text"
+              name="calendarTitle"
+              maxlength="120"
+              [value]="settingsTitle()"
+              (input)="onSettingsTitleInput($event)"
+              required
+            />
+          </label>
+
+          <label class="xmas-field">
+            <span class="xmas-label">Año</span>
+            <input
+              class="xmas-input"
+              type="number"
+              name="calendarYear"
+              min="2024"
+              max="2100"
+              step="1"
+              [value]="settingsYear()"
+              (input)="onYearInput($event)"
+              required
+            />
+            <span class="xmas-help">
+              Cada día se desbloqueará el día correspondiente de diciembre de {{ settingsYear() }} a las 00:00, hora de
+              Madrid.
+            </span>
+          </label>
+
+          @if (setupError()) {
+          <p class="xmas-error" role="alert">{{ setupError() }}</p>
+          } @if (settingsSuccess()) {
+          <p class="xmas-success" role="status">{{ settingsSuccess() }}</p>
+          }
+
+          <button type="submit" class="xmas-btn xmas-btn--gold" [disabled]="settingsSaving()">
+            @if (settingsSaving()) {
+            <ion-spinner name="crescent"></ion-spinner>
+            } Guardar ajustes
+          </button>
+        </form>
+
+        <div class="xmas-panel settings-side">
+          <p class="xmas-eyebrow">Accesos rápidos</p>
+          <a class="xmas-btn xmas-btn--ghost" routerLink="/admin/preview">
+            <ion-icon name="eye-outline" aria-hidden="true"></ion-icon>
+            Ver la vista previa
+          </a>
+          <button type="button" class="xmas-btn xmas-btn--ghost" (click)="setTab('connection')">
+            <ion-icon name="key-outline" aria-hidden="true"></ion-icon>
+            Gestionar código y usuarios
+          </button>
+          <button type="button" class="xmas-btn xmas-btn--danger" (click)="logout()">
+            <ion-icon name="log-out-outline" aria-hidden="true"></ion-icon>
+            Cerrar sesión
+          </button>
+
+          <p class="xmas-help">Sesión iniciada como {{ auth.user()?.email || 'administrador' }}.</p>
+        </div>
+      </div>
+    </section>
+    } } }
+  </div>
+</ion-content>

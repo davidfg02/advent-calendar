@@ -1,0 +1,314 @@
+:host {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.scene {
+  --px: 0px;
+  --py: 0px;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: auto;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% 40%, rgba(196, 37, 60, 0.35), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 50% 100%, rgba(226, 182, 90, 0.08), transparent 60%),
+    linear-gradient(180deg, #5a0818 0%, #7a0e20 28%, #b3122e 58%, #8e0d23 100%);
+}
+
+.scene::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgba(251, 243, 228, 0.025) 0,
+      rgba(251, 243, 228, 0.025) 2px,
+      transparent 2px,
+      transparent 14px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(251, 243, 228, 0.02) 0,
+      rgba(251, 243, 228, 0.02) 2px,
+      transparent 2px,
+      transparent 14px
+    ),
+    repeating-linear-gradient(
+      45deg,
+      rgba(0, 0, 0, 0.03) 0,
+      rgba(0, 0, 0, 0.03) 1px,
+      transparent 1px,
+      transparent 10px
+    );
+  opacity: 0.7;
+  mix-blend-mode: soft-light;
+}
+
+.scene::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 90% 60% at 50% 35%, transparent 30%, rgba(42, 3, 10, 0.35) 100%);
+  pointer-events: none;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+}
+
+.sky {
+  transform: translate(calc(var(--px) * -0.15), calc(var(--py) * -0.15));
+}
+
+.moon {
+  position: absolute;
+  top: clamp(60px, 8vw, 100px);
+  right: clamp(24px, 8vw, 120px);
+  width: clamp(52px, 7vw, 86px);
+  height: clamp(52px, 7vw, 86px);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff9dd, #f0d98a 70%, #e2b65a);
+  box-shadow: 0 0 0 12px rgba(226, 182, 90, 0.07), 0 0 50px rgba(226, 182, 90, 0.25);
+}
+
+.moon::after {
+  content: '';
+  position: absolute;
+  top: 15%;
+  left: 55%;
+  width: 75%;
+  height: 75%;
+  border-radius: 50%;
+  background: rgba(122, 14, 32, 0.18);
+}
+
+.stars {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(2px 2px at 8% 18%, rgba(247,250,253,0.95), transparent),
+    radial-gradient(1.5px 1.5px at 15% 32%, rgba(247,250,253,0.8), transparent),
+    radial-gradient(2px 2px at 22% 12%, rgba(247,250,253,0.9), transparent),
+    radial-gradient(1.5px 1.5px at 33% 25%, rgba(247,250,253,0.7), transparent),
+    radial-gradient(2px 2px at 42% 10%, rgba(247,250,253,0.85), transparent),
+    radial-gradient(1.5px 1.5px at 55% 22%, rgba(247,250,253,0.75), transparent),
+    radial-gradient(2px 2px at 68% 14%, rgba(247,250,253,0.9), transparent),
+    radial-gradient(1.5px 1.5px at 76% 28%, rgba(247,250,253,0.7), transparent),
+    radial-gradient(2px 2px at 86% 8%, rgba(247,250,253,0.85), transparent),
+    radial-gradient(1.5px 1.5px at 92% 24%, rgba(247,250,253,0.75), transparent);
+  animation: twinkle 4s ease-in-out infinite alternate;
+}
+
+.stars--far {
+  opacity: 0.55;
+  transform: scale(1.2);
+  animation-duration: 5.5s;
+  animation-delay: -2s;
+}
+
+@keyframes twinkle {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
+}
+
+.garland-wrap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 120px;
+  z-index: 5;
+  transform: translate(calc(var(--px) * -0.08), 0);
+}
+
+.garland {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.bulb {
+  filter: drop-shadow(0 0 4px currentColor);
+  animation: bulb-on 0.5s ease-out both, bulb-glow 2.4s ease-in-out infinite alternate;
+}
+
+.bulb--1 { fill: #ff5a6a; color: rgba(255, 90, 106, 0.8); animation-delay: 0.1s, 0.6s; }
+.bulb--2 { fill: #ffd77a; color: rgba(255, 215, 122, 0.8); animation-delay: 0.25s, 0.75s; }
+.bulb--3 { fill: #7dffb2; color: rgba(125, 255, 178, 0.7); animation-delay: 0.4s, 0.9s; }
+.bulb--4 { fill: #7ec8ff; color: rgba(126, 200, 255, 0.7); animation-delay: 0.55s, 1.05s; }
+
+.bulbs g:nth-child(5) .bulb { animation-delay: 0.7s, 1.2s; }
+.bulbs g:nth-child(6) .bulb { animation-delay: 0.85s, 1.35s; }
+.bulbs g:nth-child(7) .bulb { animation-delay: 1s, 1.5s; }
+.bulbs g:nth-child(8) .bulb { animation-delay: 1.15s, 1.65s; }
+.bulbs g:nth-child(9) .bulb { animation-delay: 1.3s, 1.8s; }
+.bulbs g:nth-child(10) .bulb { animation-delay: 1.45s, 1.95s; }
+.bulbs g:nth-child(11) .bulb { animation-delay: 1.6s, 2.1s; }
+.bulbs g:nth-child(12) .bulb { animation-delay: 1.75s, 2.25s; }
+.bulbs g:nth-child(13) .bulb { animation-delay: 1.9s, 2.4s; }
+.bulbs g:nth-child(14) .bulb { animation-delay: 2.05s, 2.55s; }
+.bulbs g:nth-child(15) .bulb { animation-delay: 2.2s, 2.7s; }
+
+@keyframes bulb-on {
+  from { opacity: 0; transform: scale(0.4); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes bulb-glow {
+  from { filter: drop-shadow(0 0 3px currentColor); opacity: 0.85; }
+  to { filter: drop-shadow(0 0 8px currentColor); opacity: 1; }
+}
+
+.landscape {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hills {
+  position: absolute;
+  left: -2%;
+  width: 104%;
+  bottom: 0;
+  height: min(42vh, 360px);
+}
+
+.hills--back { transform: translate(calc(var(--px) * -0.2), calc(var(--py) * -0.1)); bottom: 2vh; }
+.hills--mid { transform: translate(calc(var(--px) * -0.35), calc(var(--py) * -0.15)); bottom: 0; }
+.hills--front { transform: translate(calc(var(--px) * -0.5), calc(var(--py) * -0.2)); bottom: -1vh; height: min(38vh, 320px); }
+
+.trees {
+  position: absolute;
+  inset: 0;
+  transform: translate(calc(var(--px) * -0.45), calc(var(--py) * -0.18));
+}
+
+.tree {
+  position: absolute;
+  bottom: clamp(40px, 8vh, 90px);
+  width: clamp(60px, 8vw, 120px);
+  height: auto;
+}
+
+.tree--1 { left: 5%; width: clamp(70px, 9vw, 130px); bottom: clamp(35px, 7vh, 80px); }
+.tree--2 { left: 16%; width: clamp(50px, 6vw, 90px); bottom: clamp(45px, 8vh, 95px); }
+.tree--3 { left: 28%; right: auto; width: clamp(65px, 8vw, 120px); bottom: clamp(38px, 7vh, 85px); }
+
+.cabin-wrap {
+  position: absolute;
+  right: clamp(10px, 5vw, 80px);
+  bottom: clamp(25px, 5vh, 70px);
+  width: clamp(180px, 28vw, 340px);
+  transform: translate(calc(var(--px) * -0.6), calc(var(--py) * -0.2));
+  pointer-events: none;
+  z-index: 4;
+}
+
+.cabin-hit {
+  all: unset;
+  cursor: pointer;
+  display: block;
+  pointer-events: auto;
+  width: 100%;
+  border-radius: 12px;
+}
+
+.cabin-hit:focus-visible {
+  outline: 3px solid var(--xmas-gold);
+  outline-offset: 6px;
+}
+
+.cabin {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.25));
+}
+
+.window-glow rect {
+  transition: fill 0.4s ease, opacity 0.4s ease;
+}
+
+.window-glow--off rect {
+  fill: #8a7a52;
+  opacity: 0.45;
+}
+
+.window-glow:not(.window-glow--off) rect {
+  animation: flicker 3s ease-in-out infinite alternate;
+}
+
+@keyframes flicker {
+  0%, 100% { opacity: 0.92; }
+  30% { opacity: 1; }
+  60% { opacity: 0.85; }
+  80% { opacity: 0.98; }
+}
+
+.porch-lights circle {
+  transition: opacity 0.3s ease, filter 0.3s ease;
+  filter: drop-shadow(0 0 4px currentColor);
+}
+
+.porch-lights--off circle {
+  opacity: 0.25;
+  filter: none;
+}
+
+.smoke circle {
+  fill: rgba(247, 250, 253, 0.35);
+  animation: smoke-rise 4s ease-out infinite;
+  transform-origin: center;
+}
+
+.smoke circle:nth-child(2) { animation-delay: 1.2s; }
+.smoke circle:nth-child(3) { animation-delay: 2.4s; }
+
+.smoke--puff circle {
+  animation: smoke-puff 1.4s ease-out;
+}
+
+@keyframes smoke-rise {
+  0% { opacity: 0; transform: translateY(0) scale(0.6); }
+  20% { opacity: 0.35; }
+  100% { opacity: 0; transform: translateY(-28px) translateX(8px) scale(1.5); }
+}
+
+@keyframes smoke-puff {
+  0% { opacity: 0.1; transform: translateY(0) scale(0.6); }
+  20% { opacity: 0.6; }
+  100% { opacity: 0; transform: translateY(-38px) translateX(12px) scale(1.8); }
+}
+
+.snow-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 6;
+}
+
+@media (max-width: 768px) {
+  .garland-wrap { height: 90px; }
+  .moon { top: 72px; right: 16px; }
+  .cabin-wrap { width: clamp(150px, 42vw, 220px); right: 8px; bottom: 20px; }
+  .tree--2 { display: none; }
+  .hills { height: min(34vh, 260px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stars, .bulb, .window-glow:not(.window-glow--off) rect, .smoke circle {
+    animation: none !important;
+  }
+  .bulb { opacity: 1; transform: none; }
+  .sky, .hills--back, .hills--mid, .hills--front, .trees, .cabin-wrap, .garland-wrap {
+    transform: none !important;
+  }
+}

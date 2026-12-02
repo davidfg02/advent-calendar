@@ -1,0 +1,162 @@
+﻿:host {
+  display: block;
+  height: 100%;
+}
+
+.join-content {
+  --background: transparent;
+}
+
+app-christmas-scene {
+  opacity: 0.34;
+}
+
+.join-page {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 26px;
+  width: min(720px, 100%);
+  margin: 0 auto;
+  padding: clamp(96px, 14vh, 128px) 20px 48px;
+}
+
+.join-intro {
+  text-align: center;
+  animation: xmas-rise 0.45s ease-out both;
+}
+
+.join-intro .xmas-subtitle {
+  margin-inline: auto;
+}
+
+.join-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 22px;
+  animation: xmas-rise 0.5s ease-out 0.08s both;
+}
+
+.join-card__icon {
+  display: grid;
+  place-items: center;
+  width: 66px;
+  height: 66px;
+  border-radius: 20px;
+  color: var(--xmas-gold);
+  background: linear-gradient(145deg, rgba(226, 182, 90, 0.26), rgba(226, 182, 90, 0.07));
+  border: 1px solid rgba(226, 182, 90, 0.32);
+  font-size: 1.8rem;
+}
+
+.join-card__title {
+  margin: 6px 0 0;
+  font-family: var(--font-title);
+  font-size: clamp(1.7rem, 4vw, 2.3rem);
+  line-height: 1.1;
+  color: var(--xmas-snow);
+}
+
+.join-card__text {
+  max-width: 54ch;
+  margin: 10px 0 0;
+  color: rgba(251, 243, 228, 0.74);
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+
+.join-form {
+  display: grid;
+  gap: 9px;
+  margin-top: 24px;
+}
+
+.join-code {
+  min-height: 62px;
+  padding: 10px 18px;
+  font-family: var(--font-title);
+  font-size: clamp(1.5rem, 5vw, 2.15rem);
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.join-form .xmas-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.join-form .xmas-error ion-icon {
+  flex: 0 0 auto;
+  margin-top: 1px;
+  font-size: 1rem;
+}
+
+.join-form__submit {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.join-logout {
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: 1px solid rgba(251, 243, 228, 0.16);
+  border-radius: 999px;
+  color: rgba(251, 243, 228, 0.72);
+  background: rgba(251, 243, 228, 0.05);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    color 0.18s ease,
+    background 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.join-logout:hover {
+  color: var(--xmas-cream);
+  background: rgba(251, 243, 228, 0.1);
+  border-color: rgba(226, 182, 90, 0.34);
+}
+
+@media (max-width: 600px) {
+  .join-page {
+    padding: 100px 14px 36px;
+    gap: 20px;
+  }
+
+  .join-card {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 22px 18px;
+  }
+
+  .join-card__icon {
+    width: 54px;
+    height: 54px;
+    border-radius: 16px;
+    font-size: 1.5rem;
+  }
+
+  .join-code {
+    letter-spacing: 0.2em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .join-intro,
+  .join-card {
+    animation: none;
+  }
+
+  .join-logout {
+    transition: none;
+  }
+}

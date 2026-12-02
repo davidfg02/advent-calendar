@@ -1,0 +1,157 @@
+﻿<ion-content [fullscreen]="true" class="preview-content">
+  <app-christmas-scene />
+  <div class="xmas-veil" aria-hidden="true"></div>
+
+  <div class="preview-page">
+    @if (loading()) {
+    <div class="preview-state">
+      <ion-spinner name="crescent"></ion-spinner>
+      <h1>Preparando la vista previa…</h1>
+      <p>Así verá tu persona especial el calendario.</p>
+    </div>
+    } @else if (error() && !admin.calendar()) {
+    <div class="preview-state preview-state--error">
+      <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
+      <h1>No hemos podido mostrar la vista previa</h1>
+      <p>{{ error() }}</p>
+      <button type="button" class="xmas-btn xmas-btn--gold" (click)="retry()">Reintentar</button>
+    </div>
+    } @else if (admin.calendar(); as calendar) {
+    <header class="preview-topbar">
+      <a class="xmas-btn xmas-btn--ghost xmas-btn--small" routerLink="/admin">
+        <ion-icon name="arrow-back-outline" aria-hidden="true"></ion-icon>
+        Volver al panel
+      </a>
+
+      <div class="preview-topbar__title">
+        <ion-icon name="eye-outline" aria-hidden="true"></ion-icon>
+        <span>Vista previa</span>
+      </div>
+
+      <label class="preview-toggle">
+        <input type="checkbox" [checked]="previewAll()" (change)="togglePreviewAll()" />
+        <span>Ver todos desbloqueados</span>
+      </label>
+    </header>
+
+    <main class="preview-shell">
+      <div class="preview-intro">
+        <p class="xmas-eyebrow">
+          <ion-icon name="sparkles-outline" aria-hidden="true"></ion-icon>
+          Así lo verá tu persona especial
+        </p>
+        <h1 class="xmas-title">{{ calendar.title }}</h1>
+        <p class="xmas-subtitle">Esta es una vista previa: las aperturas y el cartel visto no se guardan.</p>
+      </div>
+
+      <app-welcome-poster
+        [title]="calendar.welcome_title"
+        [message]="calendar.welcome_message"
+        [signature]="calendar.welcome_signature"
+      />
+
+      <section class="preview-calendar" aria-labelledby="preview-calendar-title">
+        <div class="preview-calendar__head">
+          <div>
+            <p class="xmas-eyebrow">Del 1 al 24 de diciembre</p>
+            <h2 id="preview-calendar-title" class="xmas-title">Tus 24 casillas</h2>
+          </div>
+          <span class="xmas-badge xmas-badge--gold">{{ calendar.year }}</span>
+        </div>
+
+        <div class="preview-grid">
+          @for (summary of days(); track summary.day.day_number) {
+          <button
+            type="button"
+            class="preview-day"
+            [class.preview-day--locked]="!isUnlocked(summary.day.day_number)"
+            [class.preview-day--ready]="summary.hasContent && isUnlocked(summary.day.day_number)"
+            [disabled]="!isUnlocked(summary.day.day_number)"
+            (click)="openDay(summary.day.day_number)"
+          >
+            <span class="preview-day__number">{{ summary.day.day_number }}</span>
+
+            @if (isUnlocked(summary.day.day_number)) {
+            <ion-icon name="gift-outline" class="preview-day__icon" aria-hidden="true"></ion-icon>
+            <span class="preview-day__title"> {{ summary.day.title || 'Sorpresa por descubrir' }} </span>
+            <span class="preview-day__meta">
+              {{ summary.hasContent ? 'Abrir casilla' : 'Sin contenido todavía' }}
+            </span>
+            } @else {
+            <ion-icon name="lock-closed-outline" class="preview-day__icon" aria-hidden="true"></ion-icon>
+            <span class="preview-day__title"> Se abre el {{ summary.day.day_number }} de diciembre </span>
+            <span class="preview-day__meta">Todavía queda un poquito</span>
+            }
+          </button>
+          }
+        </div>
+
+        @if (!previewAll()) {
+        <p class="preview-note">
+          Fecha del servidor: {{ formatServerDate(today()) }}. Los días se desbloquean a las 00:00, hora de Madrid.
+        </p>
+        }
+      </section>
+    </main>
+    }
+  </div>
+
+  @if (selectedDay(); as dayNumber) {
+  <div class="day-modal" role="dialog" aria-modal="true" [attr.aria-label]="'Día ' + dayNumber">
+    <button
+      type="button"
+      class="day-modal__backdrop"
+      aria-label="Cerrar la vista previa del día"
+      (click)="closeDay()"
+    ></button>
+
+    <div class="day-modal__panel">
+      <header class="day-modal__head">
+        <div>
+          <p class="xmas-eyebrow">Día {{ dayNumber }}</p>
+          <h2 class="xmas-title">{{ selectedTitle() || 'Sorpresa del día' }}</h2>
+        </div>
+        <button type="button" class="xmas-icon-btn" aria-label="Cerrar" title="Cerrar" (click)="closeDay()">
+          <ion-icon name="close-outline" aria-hidden="true"></ion-icon>
+        </button>
+      </header>
+
+      @if (dayLoading()) {
+      <div class="day-modal__state">
+        <ion-spinner name="crescent"></ion-spinner>
+        <p>Cargando la sorpresa…</p>
+      </div>
+      } @else if (dayError()) {
+      <p class="xmas-error" role="alert">{{ dayError() }}</p>
+      } @else {
+      <app-day-content-viewer [blocks]="selectedBlocks()" />
+      }
+
+      <footer class="day-modal__foot">
+        <button
+          type="button"
+          class="xmas-btn xmas-btn--ghost xmas-btn--small"
+          [disabled]="dayNumber === 1"
+          (click)="goToDay(-1)"
+        >
+          <ion-icon name="chevron-back-outline" aria-hidden="true"></ion-icon>
+          Anterior
+        </button>
+        <a class="xmas-btn xmas-btn--gold xmas-btn--small" [routerLink]="['/admin/dia', dayNumber]">
+          <ion-icon name="pencil-outline" aria-hidden="true"></ion-icon>
+          Editar este día
+        </a>
+        <button
+          type="button"
+          class="xmas-btn xmas-btn--ghost xmas-btn--small"
+          [disabled]="dayNumber === 24"
+          (click)="goToDay(1)"
+        >
+          Siguiente
+          <ion-icon name="chevron-forward-outline" aria-hidden="true"></ion-icon>
+        </button>
+      </footer>
+    </div>
+  </div>
+  }
+</ion-content>

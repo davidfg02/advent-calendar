@@ -1,0 +1,19 @@
+<article class="poster">
+  <span class="poster__corner poster__corner--tl" aria-hidden="true"></span>
+  <span class="poster__corner poster__corner--br" aria-hidden="true"></span>
+  <span class="poster__ribbon" aria-hidden="true"></span>
+
+  <p class="poster__eyebrow">{{ eyebrow() }}</p>
+  <h2 class="poster__title" [id]="titleId() ?? null">{{ title() }}</h2>
+  <p class="poster__message">{{ message() }}</p>
+
+  @if (signature()) {
+    <p class="poster__signature">{{ signature() }}</p>
+  }
+
+  <div class="poster__footer" aria-hidden="true">
+    <span class="poster__line"></span>
+    <span class="poster__star">✦</span>
+    <span class="poster__line"></span>
+  </div>
+</article>

@@ -1,0 +1,71 @@
+﻿<ion-content [fullscreen]="true" class="join-content">
+  <app-christmas-scene />
+  <div class="xmas-veil" aria-hidden="true"></div>
+
+  <main class="join-page">
+    <header class="join-intro">
+      <p class="xmas-eyebrow">
+        <ion-icon name="sparkles-outline" aria-hidden="true"></ion-icon>
+        Te espera una sorpresa
+      </p>
+      <h1 class="xmas-title">Hola, {{ auth.profile()?.display_name || 'amigo' }}</h1>
+      <p class="xmas-subtitle">
+        Escribe el código de 8 caracteres que te ha compartido quien ha preparado tu calendario de adviento.
+      </p>
+    </header>
+
+    <section class="join-card xmas-panel" aria-labelledby="join-card-title">
+      <div class="join-card__icon" aria-hidden="true">
+        <ion-icon name="key-outline"></ion-icon>
+      </div>
+
+      <div class="join-card__body">
+        <p class="xmas-eyebrow">Tu invitación</p>
+        <h2 id="join-card-title" class="join-card__title">Abre tu calendario</h2>
+        <p class="join-card__text">
+          El código no distingue entre mayúsculas y minúsculas. Si no lo tienes, pídeselo a la persona que te ha
+          preparado el calendario.
+        </p>
+
+        <form class="join-form" (submit)="submit($event)" novalidate>
+          <label class="xmas-label" for="join-code">Código de conexión</label>
+          <input
+            id="join-code"
+            class="join-code xmas-input"
+            type="text"
+            inputmode="text"
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            maxlength="8"
+            placeholder="ABCD2345"
+            aria-describedby="join-code-help"
+            [value]="code()"
+            (input)="onCodeInput($event)"
+          />
+          <p id="join-code-help" class="xmas-help">8 caracteres. No se usan las letras O, I ni los números 0 y 1.</p>
+
+          @if (error()) {
+          <p class="xmas-error" role="alert">
+            <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
+            {{ error() }}
+          </p>
+          }
+
+          <button type="submit" class="xmas-btn xmas-btn--gold join-form__submit" [disabled]="submitting()">
+            @if (submitting()) {
+            <ion-spinner name="crescent" aria-hidden="true"></ion-spinner>
+            Comprobando… } @else { Abrir mi calendario
+            <ion-icon name="arrow-forward-outline" aria-hidden="true"></ion-icon>
+            }
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <button type="button" class="join-logout" (click)="logout()">
+      <ion-icon name="log-out-outline" aria-hidden="true"></ion-icon>
+      Cerrar sesión
+    </button>
+  </main>
+</ion-content>

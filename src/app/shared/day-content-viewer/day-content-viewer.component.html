@@ -1,0 +1,72 @@
+@if (blocks().length === 0) {
+  <div class="content-empty">
+    <span class="content-empty__star" aria-hidden="true">✦</span>
+    <p>Este día todavía no tiene contenido.</p>
+  </div>
+} @else {
+  <div class="content">
+    @for (block of blocks(); track block.id) {
+      <section class="block" [attr.data-type]="block.type">
+        @switch (block.type) {
+          @case ('text') {
+            <p class="block__text">{{ block.text_content }}</p>
+          }
+          @case ('image') {
+            @if (mediaUrl(block); as url) {
+              <figure class="block__figure">
+                <img [src]="url" [alt]="block.caption || 'Imagen del día'" loading="lazy" />
+                @if (block.caption) {
+                  <figcaption>{{ block.caption }}</figcaption>
+                }
+              </figure>
+            } @else if (hasMediaError(block)) {
+              <p class="block__status">No se ha podido cargar la imagen.</p>
+            } @else {
+              <p class="block__status">Cargando imagen…</p>
+            }
+          }
+          @case ('video') {
+            @if (mediaUrl(block); as url) {
+              <figure class="block__figure">
+                <video [src]="url" controls playsinline preload="metadata"></video>
+                @if (block.caption) {
+                  <figcaption>{{ block.caption }}</figcaption>
+                }
+              </figure>
+            } @else if (hasMediaError(block)) {
+              <p class="block__status">No se ha podido cargar el vídeo.</p>
+            } @else {
+              <p class="block__status">Cargando vídeo…</p>
+            }
+          }
+          @case ('youtube') {
+            @if (youtubeEmbed(block.youtube_url); as embed) {
+              <figure class="block__figure block__figure--video">
+                <iframe
+                  [src]="embed"
+                  [title]="block.caption || 'Vídeo de YouTube'"
+                  allow="
+                    accelerometer;
+                    autoplay;
+                    clipboard-write;
+                    encrypted-media;
+                    gyroscope;
+                    picture-in-picture;
+                    web-share;
+                  "
+                  referrerpolicy="strict-origin-when-cross-origin"
+                  allowfullscreen
+                ></iframe>
+                @if (block.caption) {
+                  <figcaption>{{ block.caption }}</figcaption>
+                }
+              </figure>
+            } @else {
+              <p class="block__status">El enlace de YouTube no es válido.</p>
+            }
+          }
+        }
+      </section>
+    }
+  </div>
+}

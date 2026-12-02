@@ -1,0 +1,401 @@
+/* Elementos compartidos del panel de administración */
+
+.xmas-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 40% at 50% 0%, rgba(226, 182, 90, 0.07), transparent 70%),
+    linear-gradient(180deg, rgba(42, 3, 10, 0.52), rgba(42, 3, 10, 0.86));
+}
+
+.xmas-panel {
+  padding: clamp(20px, 3vw, 30px);
+  border-radius: 24px;
+  background: linear-gradient(160deg, rgba(251, 243, 228, 0.12), rgba(251, 243, 228, 0.045));
+  border: 1px solid rgba(226, 182, 90, 0.22);
+  box-shadow:
+    0 20px 48px rgba(42, 3, 10, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(14px);
+}
+
+.xmas-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--xmas-gold-soft);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.xmas-eyebrow ion-icon {
+  font-size: 1rem;
+}
+
+.xmas-title {
+  margin: 6px 0 0;
+  font-family: var(--font-title);
+  font-size: clamp(1.9rem, 4vw, 3rem);
+  font-weight: 700;
+  line-height: 1.06;
+  color: var(--xmas-snow);
+  text-wrap: balance;
+}
+
+.xmas-subtitle {
+  max-width: 62ch;
+  margin: 10px 0 0;
+  color: rgba(251, 243, 228, 0.72);
+  line-height: 1.6;
+}
+
+.xmas-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 11px 18px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 0.18s ease,
+    background 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.xmas-btn ion-icon {
+  font-size: 1.12rem;
+}
+
+.xmas-btn ion-spinner {
+  width: 17px;
+  height: 17px;
+  color: currentColor;
+}
+
+.xmas-btn--gold {
+  color: #3e2118;
+  background: linear-gradient(150deg, var(--xmas-gold-soft), var(--xmas-gold));
+  border-color: rgba(255, 255, 255, 0.28);
+  box-shadow: 0 10px 24px rgba(226, 182, 90, 0.2);
+}
+
+.xmas-btn--ghost {
+  color: var(--xmas-cream);
+  background: rgba(251, 243, 228, 0.06);
+  border-color: rgba(251, 243, 228, 0.18);
+}
+
+.xmas-btn--danger {
+  color: #ffe9e9;
+  background: rgba(179, 18, 46, 0.68);
+  border-color: rgba(255, 190, 190, 0.24);
+}
+
+.xmas-btn--small {
+  min-height: 38px;
+  padding: 8px 13px;
+  font-size: 0.82rem;
+}
+
+.xmas-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 26px rgba(42, 3, 10, 0.28);
+}
+
+.xmas-btn--gold:hover:not(:disabled) {
+  background: linear-gradient(150deg, #f7dba3, var(--xmas-gold-soft));
+}
+
+.xmas-btn--ghost:hover:not(:disabled) {
+  background: rgba(251, 243, 228, 0.11);
+  border-color: rgba(226, 182, 90, 0.4);
+}
+
+.xmas-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.xmas-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  color: var(--xmas-cream);
+  background: rgba(251, 243, 228, 0.06);
+  border: 1px solid rgba(251, 243, 228, 0.14);
+  border-radius: 50%;
+  cursor: pointer;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.xmas-icon-btn ion-icon {
+  font-size: 1.1rem;
+}
+
+.xmas-icon-btn:hover:not(:disabled) {
+  color: var(--xmas-gold-soft);
+  background: rgba(226, 182, 90, 0.12);
+  border-color: rgba(226, 182, 90, 0.36);
+}
+
+.xmas-icon-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.xmas-field {
+  display: grid;
+  gap: 7px;
+}
+
+.xmas-label {
+  color: rgba(251, 243, 228, 0.78);
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.xmas-input,
+.xmas-textarea,
+.xmas-select {
+  width: 100%;
+  min-height: 46px;
+  padding: 12px 14px;
+  color: var(--xmas-cream);
+  background: rgba(42, 3, 10, 0.3);
+  border: 1px solid rgba(251, 243, 228, 0.16);
+  border-radius: 13px;
+  font: inherit;
+  font-size: 0.96rem;
+  line-height: 1.4;
+  outline: none;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    background 0.18s ease;
+}
+
+.xmas-input::placeholder,
+.xmas-textarea::placeholder {
+  color: rgba(251, 243, 228, 0.38);
+}
+
+.xmas-input:focus,
+.xmas-textarea:focus,
+.xmas-select:focus {
+  background: rgba(42, 3, 10, 0.42);
+  border-color: rgba(226, 182, 90, 0.62);
+  box-shadow: 0 0 0 3px rgba(226, 182, 90, 0.14);
+}
+
+.xmas-textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.xmas-select option {
+  color: #3e2118;
+  background: var(--xmas-cream);
+}
+
+.xmas-help {
+  margin: 0;
+  color: rgba(251, 243, 228, 0.58);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.xmas-error {
+  margin: 0;
+  padding: 10px 13px;
+  color: #ffe2e2;
+  background: rgba(179, 18, 46, 0.22);
+  border: 1px solid rgba(255, 163, 163, 0.24);
+  border-radius: 12px;
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.xmas-success {
+  margin: 0;
+  padding: 10px 13px;
+  color: #e7ffe9;
+  background: rgba(31, 90, 67, 0.34);
+  border: 1px solid rgba(173, 236, 186, 0.22);
+  border-radius: 12px;
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.xmas-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.xmas-badge--gold {
+  color: var(--xmas-gold-soft);
+  background: rgba(226, 182, 90, 0.12);
+  border: 1px solid rgba(226, 182, 90, 0.28);
+}
+
+.xmas-badge--green {
+  color: #bdf0ca;
+  background: rgba(31, 90, 67, 0.3);
+  border: 1px solid rgba(173, 236, 186, 0.2);
+}
+
+.xmas-progress {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(251, 243, 228, 0.1);
+}
+
+.xmas-progress__bar {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--xmas-gold), var(--xmas-gold-soft));
+  transition: width 0.4s ease;
+}
+
+.admin-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 6px;
+  margin-bottom: 20px;
+  border-radius: 18px;
+  background: rgba(42, 3, 10, 0.3);
+  border: 1px solid rgba(251, 243, 228, 0.08);
+  scrollbar-width: none;
+}
+
+.admin-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.admin-tab {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 16px;
+  border: 0;
+  border-radius: 13px;
+  color: rgba(251, 243, 228, 0.68);
+  background: transparent;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color 0.18s ease,
+    background 0.18s ease;
+}
+
+.admin-tab ion-icon {
+  font-size: 1.1rem;
+}
+
+.admin-tab:hover {
+  color: var(--xmas-cream);
+  background: rgba(251, 243, 228, 0.06);
+}
+
+.admin-tab--active,
+.admin-tab--active:hover {
+  color: var(--xmas-gold-soft);
+  background: rgba(226, 182, 90, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(226, 182, 90, 0.28);
+}
+
+.xmas-empty {
+  display: grid;
+  place-items: center;
+  gap: 8px;
+  padding: 30px 18px;
+  text-align: center;
+  color: rgba(251, 243, 228, 0.64);
+  background: rgba(42, 3, 10, 0.22);
+  border: 1px dashed rgba(251, 243, 228, 0.14);
+  border-radius: 16px;
+}
+
+.xmas-empty ion-icon,
+.xmas-empty strong {
+  color: var(--xmas-gold-soft);
+}
+
+.xmas-empty p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@keyframes xmas-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-btn,
+  .xmas-icon-btn,
+  .xmas-progress__bar {
+    transition: none;
+  }
+
+  .xmas-btn:hover:not(:disabled) {
+    transform: none;
+  }
+}

@@ -1,0 +1,362 @@
+﻿:host {
+  display: block;
+  height: 100%;
+}
+
+.preview-content {
+  --background: transparent;
+}
+
+app-christmas-scene {
+  opacity: 0.28;
+}
+
+.preview-page {
+  position: relative;
+  z-index: 1;
+  width: min(980px, 100%);
+  margin: 0 auto;
+  padding: 24px 20px 80px;
+}
+
+.preview-state {
+  min-height: 68vh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.preview-state ion-spinner {
+  width: 48px;
+  height: 48px;
+  color: var(--xmas-gold);
+}
+
+.preview-state ion-icon {
+  font-size: 3rem;
+  color: var(--xmas-gold-soft);
+}
+
+.preview-state h1 {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: clamp(2rem, 5vw, 3rem);
+  color: var(--xmas-snow);
+}
+
+.preview-state p {
+  max-width: 48ch;
+  margin: 0;
+  color: rgba(251, 243, 228, 0.76);
+  line-height: 1.6;
+}
+
+.preview-topbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.preview-topbar__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 auto;
+  color: var(--xmas-gold-soft);
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.preview-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 13px;
+  border-radius: 999px;
+  color: rgba(251, 243, 228, 0.8);
+  background: rgba(42, 3, 10, 0.3);
+  border: 1px solid rgba(251, 243, 228, 0.12);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.preview-toggle input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--xmas-gold);
+}
+
+.preview-shell {
+  display: grid;
+  gap: 24px;
+  animation: xmas-rise 0.45s ease-out both;
+}
+
+.preview-intro {
+  max-width: 62ch;
+}
+
+.preview-calendar {
+  display: grid;
+  gap: 18px;
+  padding: clamp(20px, 3vw, 30px);
+  border-radius: 24px;
+  background: linear-gradient(160deg, rgba(251, 243, 228, 0.11), rgba(251, 243, 228, 0.035));
+  border: 1px solid rgba(226, 182, 90, 0.22);
+  box-shadow: 0 20px 48px rgba(42, 3, 10, 0.2);
+  backdrop-filter: blur(14px);
+}
+
+.preview-calendar__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.preview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 11px;
+}
+
+.preview-day {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 156px;
+  padding: 16px;
+  overflow: hidden;
+  text-align: left;
+  color: var(--xmas-cream);
+  background: linear-gradient(150deg, rgba(31, 90, 67, 0.52), rgba(21, 66, 51, 0.32));
+  border: 1px solid rgba(251, 243, 228, 0.1);
+  border-radius: 18px;
+  font: inherit;
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.preview-day::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border: 1px solid rgba(251, 243, 228, 0.08);
+  border-radius: 12px;
+  pointer-events: none;
+}
+
+.preview-day:hover:not(:disabled) {
+  transform: translateY(-3px);
+  border-color: rgba(226, 182, 90, 0.45);
+  box-shadow: 0 16px 32px rgba(42, 3, 10, 0.28);
+}
+
+.preview-day--ready {
+  background: linear-gradient(150deg, rgba(179, 18, 46, 0.58), rgba(109, 11, 28, 0.4));
+}
+
+.preview-day--locked {
+  color: rgba(251, 243, 228, 0.58);
+  background: linear-gradient(150deg, rgba(21, 66, 51, 0.42), rgba(20, 42, 34, 0.35));
+  border-style: dashed;
+  cursor: not-allowed;
+}
+
+.preview-day__number {
+  font-family: var(--font-title);
+  font-size: 2.1rem;
+  line-height: 1;
+  color: var(--xmas-gold-soft);
+}
+
+.preview-day--locked .preview-day__number {
+  color: rgba(251, 243, 228, 0.4);
+}
+
+.preview-day__icon {
+  margin-top: auto;
+  font-size: 1.35rem;
+  color: var(--xmas-gold-soft);
+}
+
+.preview-day--locked .preview-day__icon {
+  color: rgba(251, 243, 228, 0.35);
+}
+
+.preview-day__title {
+  display: -webkit-box;
+  margin-top: 6px;
+  overflow: hidden;
+  font-size: 0.84rem;
+  font-weight: 800;
+  line-height: 1.25;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.preview-day__meta {
+  margin-top: 3px;
+  color: rgba(251, 243, 228, 0.56);
+  font-size: 0.7rem;
+}
+
+.preview-day--ready .preview-day__meta {
+  color: var(--xmas-gold-soft);
+}
+
+.preview-note {
+  margin: 0;
+  color: rgba(251, 243, 228, 0.52);
+  font-size: 0.78rem;
+  line-height: 1.55;
+}
+
+.day-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  overflow-y: auto;
+}
+
+.day-modal__backdrop {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  background: rgba(20, 2, 6, 0.78);
+  border: 0;
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+}
+
+.day-modal__panel {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 18px;
+  width: min(860px, 100%);
+  max-height: 90vh;
+  padding: clamp(18px, 3vw, 28px);
+  overflow-y: auto;
+  border-radius: 24px;
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 0%, rgba(226, 182, 90, 0.08), transparent 70%),
+    linear-gradient(160deg, #5a0818, #3b0410);
+  border: 1px solid rgba(226, 182, 90, 0.28);
+  box-shadow: 0 30px 80px rgba(10, 1, 4, 0.6);
+  animation: xmas-rise 0.24s ease-out both;
+}
+
+.day-modal__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.day-modal__head .xmas-title {
+  font-size: clamp(1.7rem, 4vw, 2.4rem);
+}
+
+.day-modal__state {
+  display: grid;
+  place-items: center;
+  gap: 10px;
+  min-height: 200px;
+  text-align: center;
+  color: rgba(251, 243, 228, 0.66);
+}
+
+.day-modal__state ion-spinner {
+  width: 36px;
+  height: 36px;
+  color: var(--xmas-gold);
+}
+
+.day-modal__state p {
+  margin: 0;
+}
+
+.day-modal__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 15px;
+  border-top: 1px solid rgba(251, 243, 228, 0.1);
+}
+
+@media (max-width: 620px) {
+  .preview-page {
+    padding: 18px 14px 60px;
+  }
+
+  .preview-topbar__title {
+    order: 3;
+    width: 100%;
+    margin: 0;
+  }
+
+  .preview-toggle {
+    margin-left: auto;
+  }
+
+  .preview-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .preview-day {
+    min-height: 142px;
+    padding: 13px;
+  }
+
+  .preview-day__number {
+    font-size: 1.8rem;
+  }
+
+  .day-modal {
+    padding: 10px;
+  }
+
+  .day-modal__panel {
+    max-height: 94vh;
+    padding: 16px;
+  }
+
+  .day-modal__foot .xmas-btn {
+    flex: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preview-shell,
+  .day-modal__panel {
+    animation: none;
+  }
+
+  .preview-day {
+    transition: none;
+  }
+
+  .preview-day:hover:not(:disabled) {
+    transform: none;
+  }
+}

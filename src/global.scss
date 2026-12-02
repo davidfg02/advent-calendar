@@ -1,0 +1,65 @@
+﻿/*
+ * App Global CSS
+ * ----------------------------------------------------------------------------
+ */
+
+@import '@fontsource-variable/fraunces';
+@import '@fontsource-variable/caveat';
+@import '@fontsource-variable/nunito';
+
+/* Core CSS required for Ionic components to work properly */
+@import '@ionic/angular/css/core.css';
+
+/* Basic CSS for apps built with Ionic */
+@import '@ionic/angular/css/normalize.css';
+@import '@ionic/angular/css/structure.css';
+@import '@ionic/angular/css/typography.css';
+@import '@ionic/angular/css/display.css';
+
+/* Optional CSS utils */
+@import '@ionic/angular/css/padding.css';
+@import '@ionic/angular/css/float-elements.css';
+@import '@ionic/angular/css/text-alignment.css';
+@import '@ionic/angular/css/text-transformation.css';
+@import '@ionic/angular/css/flex-utils.css';
+
+html,
+body {
+  min-height: 100%;
+  background: var(--xmas-burgundy-dark);
+  color: var(--xmas-cream);
+  font-family: var(--font-ui);
+}
+
+body {
+  margin: 0;
+  overflow-x: hidden;
+}
+
+ion-content {
+  --background: transparent;
+}
+
+ion-app {
+  background: transparent;
+}
+
+a {
+  color: var(--xmas-gold-soft);
+}
+
+:focus-visible {
+  outline: 2px solid var(--xmas-gold);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: rgba(226, 182, 90, 0.35);
+  color: var(--xmas-snow);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

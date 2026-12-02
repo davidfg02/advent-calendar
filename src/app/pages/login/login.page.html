@@ -1,0 +1,78 @@
+<ion-content [fullscreen]="true" class="auth-content">
+  <app-christmas-scene />
+
+  <main class="auth-page">
+    <a class="back-link" routerLink="/">
+      <ion-icon name="arrow-back-outline" aria-hidden="true"></ion-icon>
+      Volver al inicio
+    </a>
+
+    <section class="auth-card" aria-labelledby="login-title">
+      <p class="auth-card__eyebrow">
+        <ion-icon name="log-in-outline" aria-hidden="true"></ion-icon>
+        Bienvenido de nuevo
+      </p>
+      <h1 id="login-title" class="auth-card__title">Iniciar sesión</h1>
+      <p class="auth-card__subtitle">Entra con tu correo para seguir con tu calendario de adviento.</p>
+
+      <form class="auth-form" (submit)="submit($event)" novalidate>
+        <label class="field">
+          <span class="field__label">Correo electrónico</span>
+          <input
+            class="field__input"
+            type="email"
+            name="email"
+            autocomplete="email"
+            inputmode="email"
+            [value]="email()"
+            (input)="onEmailInput($event)"
+            placeholder="tu@correo.com"
+            required
+          />
+        </label>
+
+        <label class="field">
+          <span class="field__label">Contraseña</span>
+          <div class="field__password">
+            <input
+              class="field__input"
+              [type]="showPassword() ? 'text' : 'password'"
+              name="password"
+              autocomplete="current-password"
+              [value]="password()"
+              (input)="onPasswordInput($event)"
+              placeholder="Tu contraseña"
+              required
+            />
+            <button
+              type="button"
+              class="field__toggle"
+              (click)="togglePassword()"
+              [attr.aria-label]="showPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+            >
+              <ion-icon [name]="showPassword() ? 'eye-off-outline' : 'eye-outline'" aria-hidden="true"></ion-icon>
+            </button>
+          </div>
+        </label>
+
+        @if (error()) {
+        <p class="form-error" role="alert">{{ error() }}</p>
+        }
+
+        <button class="btn-primary" type="submit" [disabled]="loading()">
+          @if (loading()) {
+          <ion-spinner name="crescent" aria-hidden="true"></ion-spinner>
+          <span>Entrando...</span>
+          } @else {
+          <span>Entrar</span>
+          }
+        </button>
+      </form>
+
+      <p class="auth-card__alt">
+        ¿No tienes cuenta?
+        <a routerLink="/register">Crear una cuenta</a>
+      </p>
+    </section>
+  </main>
+</ion-content>

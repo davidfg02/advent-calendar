@@ -1,0 +1,130 @@
+﻿<ion-content [fullscreen]="true" class="auth-content">
+  <app-christmas-scene />
+
+  <main class="auth-page">
+    <a class="back-link" routerLink="/">
+      <ion-icon name="arrow-back-outline" aria-hidden="true"></ion-icon>
+      Volver al inicio
+    </a>
+
+    <section class="auth-card" aria-labelledby="register-title">
+      <p class="auth-card__eyebrow">
+        <ion-icon name="sparkles-outline" aria-hidden="true"></ion-icon>
+        Cuenta nueva
+      </p>
+      <h1 id="register-title" class="auth-card__title">Crear tu cuenta</h1>
+      <p class="auth-card__subtitle">
+        @if (isAdmin()) { Prepara un calendario lleno de sorpresas para alguien especial. } @else { Crea tu cuenta para
+        abrir el calendario que te han preparado. }
+      </p>
+
+      @if (confirmationSent()) {
+      <div class="notice notice--success" role="status">
+        <h2 class="notice__title">¡Revisa tu correo!</h2>
+        <p class="notice__text">
+          Te hemos enviado un correo para confirmar tu cuenta. Cuando la confirmes, podrás iniciar sesión.
+        </p>
+        <a class="btn-primary btn-primary--link" routerLink="/login">Ir a iniciar sesión</a>
+      </div>
+      } @else {
+      <form class="auth-form" (submit)="submit($event)" novalidate>
+        <div class="role-picker" role="radiogroup" aria-label="Tipo de cuenta">
+          <button
+            type="button"
+            class="role-option"
+            [class.role-option--active]="!isAdmin()"
+            (click)="setRole('user')"
+            [attr.aria-pressed]="!isAdmin()"
+          >
+            <span class="role-option__title">Tengo un código</span>
+            <span class="role-option__desc">Quiero abrir mi calendario</span>
+          </button>
+          <button
+            type="button"
+            class="role-option"
+            [class.role-option--active]="isAdmin()"
+            (click)="setRole('admin')"
+            [attr.aria-pressed]="isAdmin()"
+          >
+            <span class="role-option__title">Soy admin</span>
+            <span class="role-option__desc">Quiero preparar un calendario</span>
+          </button>
+        </div>
+
+        <label class="field">
+          <span class="field__label">Nombre</span>
+          <input
+            class="field__input"
+            type="text"
+            name="displayName"
+            autocomplete="name"
+            maxlength="80"
+            [value]="displayName()"
+            (input)="onNameInput($event)"
+            placeholder="Cómo quieres que te llamemos"
+            required
+          />
+        </label>
+
+        <label class="field">
+          <span class="field__label">Correo electrónico</span>
+          <input
+            class="field__input"
+            type="email"
+            name="email"
+            autocomplete="email"
+            inputmode="email"
+            [value]="email()"
+            (input)="onEmailInput($event)"
+            placeholder="tu@correo.com"
+            required
+          />
+        </label>
+
+        <label class="field">
+          <span class="field__label">Contraseña</span>
+          <div class="field__password">
+            <input
+              class="field__input"
+              [type]="showPassword() ? 'text' : 'password'"
+              name="password"
+              autocomplete="new-password"
+              minlength="6"
+              [value]="password()"
+              (input)="onPasswordInput($event)"
+              placeholder="Al menos 6 caracteres"
+              required
+            />
+            <button
+              type="button"
+              class="field__toggle"
+              (click)="togglePassword()"
+              [attr.aria-label]="showPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+            >
+              <ion-icon [name]="showPassword() ? 'eye-off-outline' : 'eye-outline'" aria-hidden="true"></ion-icon>
+            </button>
+          </div>
+        </label>
+
+        @if (error()) {
+        <p class="form-error" role="alert">{{ error() }}</p>
+        }
+
+        <button class="btn-primary" type="submit" [disabled]="loading()">
+          @if (loading()) {
+          <ion-spinner name="crescent" aria-hidden="true"></ion-spinner>
+          <span>Creando cuenta...</span>
+          } @else {
+          <span>Crear mi cuenta</span>
+          }
+        </button>
+      </form>
+
+      <p class="auth-card__alt">
+        ¿Ya tienes cuenta?
+        <a routerLink="/login">Inicia sesión</a>
+      </p>
+      }
+    </section>
+  </main>
+</ion-content>
